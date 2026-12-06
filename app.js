@@ -71,7 +71,7 @@ function queueCloudWrite(operation) {
     setSyncStatus("Shared data saved");
   }).catch(error => {
     console.error("Could not sync turnaround data.", error);
-    setSyncStatus("Sync error Â· saved locally");
+    setSyncStatus("Sync error · saved locally");
     showToast("Could not sync to shared data. Check your connection and permissions.");
   });
 }
@@ -179,7 +179,7 @@ async function refreshSharedWorkspace(payload, tableName) {
     setSyncStatus("Shared data synced");
   } catch (error) {
     console.error("Could not refresh shared turnaround data.", error);
-    setSyncStatus("Sync error Â· saved locally");
+    setSyncStatus("Sync error · saved locally");
     showToast("Could not refresh shared data. Check your connection.");
   }
 }
@@ -208,7 +208,7 @@ async function startSharedWorkspace() {
     return;
   }
   if (!supabaseClient) {
-    setSyncStatus("Shared data unavailable Â· check online config");
+    setSyncStatus("Shared data unavailable · check online config");
     showToast("Shared database configuration or connection is unavailable.");
     return;
   }
@@ -224,7 +224,7 @@ async function startSharedWorkspace() {
   } catch (error) {
     cloudReady = false;
     console.error("Could not connect to shared turnaround data.", error);
-    setSyncStatus("Sync error Â· saved locally");
+    setSyncStatus("Sync error · saved locally");
     showToast("Could not connect to shared data. Run supabase-setup.sql and check the online configuration.");
   }
 }
@@ -474,8 +474,8 @@ function getPackageSectionLabel(record) {
     "T-3060": "PB-105-A3"
   };
   return packageSectionOverrides[String(record.equipmentTag)]
-    || [record.packageNo || record.operationPackage, record.packageCode || record.section].filter(Boolean).join(" Â· ")
-    || "â€”";
+    || [record.packageNo || record.operationPackage, record.packageCode || record.section].filter(Boolean).join(" · ")
+    || "—";
 }
 
 function getEquipmentActivityLabel(activity) {
@@ -506,7 +506,7 @@ function getEquipmentActivityLabel(activity) {
     CV: "Cleaning by air vacuum"
   };
   const code = String(activity ?? "").trim();
-  return descriptions[code] ? `${code} â€” ${descriptions[code]}` : String(activity ?? "");
+  return descriptions[code] ? `${code} — ${descriptions[code]}` : String(activity ?? "");
 }
 
 function showToast(message) {
@@ -594,7 +594,7 @@ function equipmentOptions(selected = "") {
     const tag = String(record.equipmentTag);
     const selectedAttribute = tag === selected ? " selected" : "";
     const section = record.unit || record.section || record.area;
-    return `<option value="${escapeHtml(tag)}"${selectedAttribute}>${escapeHtml(tag)}${section ? ` â€” ${escapeHtml(section)}` : ""}</option>`;
+    return `<option value="${escapeHtml(tag)}"${selectedAttribute}>${escapeHtml(tag)}${section ? ` — ${escapeHtml(section)}` : ""}</option>`;
   }).join("")}`;
 }
 
@@ -793,8 +793,8 @@ function updateDashboard() {
   const status = document.getElementById("preview-status");
   status.textContent = report.overallStatus;
   status.className = `status-pill ${report.overallStatus.toLowerCase().replace(/\s+/g, "-")}`;
-  document.getElementById("preview-date").textContent = report.date ? formatDate(report.date) : "â€”";
-  document.getElementById("preview-location").textContent = [report.plant || report.site, report.workPackage || report.unit].filter(Boolean).join(" Â· ") || "â€”";
+  document.getElementById("preview-date").textContent = report.date ? formatDate(report.date) : "—";
+  document.getElementById("preview-location").textContent = [report.plant || report.site, report.workPackage || report.unit].filter(Boolean).join(" · ") || "—";
   const packages = report.packages;
   document.getElementById("package-count").textContent = `${packages.length} ${packages.length === 1 ? "activity" : "activities"}`;
   document.getElementById("preview-packages").innerHTML = packages.length
@@ -804,8 +804,8 @@ function updateDashboard() {
 
 function updateSaveButtonLabels() {
   const label = editingReportId ? "Update daily report" : "Save daily report";
-  document.getElementById("save-report-button").innerHTML = `${label} <span aria-hidden="true">â†’</span>`;
-  document.querySelector(".form-footer button[type=submit]").innerHTML = `${label} <span aria-hidden="true">â†’</span>`;
+  document.getElementById("save-report-button").innerHTML = `${label} <span aria-hidden="true">→</span>`;
+  document.querySelector(".form-footer button[type=submit]").innerHTML = `${label} <span aria-hidden="true">→</span>`;
 }
 
 function loadReport(report) {
@@ -850,10 +850,10 @@ function renderHistory() {
     return;
   }
   history.innerHTML = reports.slice(0, 8).map(report => {
-    const day = formatDate(report.date) || "â€”";
+    const day = formatDate(report.date) || "—";
     const reporter = getReportReporter(report);
     const workPackage = report.workPackage || report.unit || "Work package not specified";
-    const location = [report.plant || report.site, workPackage].filter(Boolean).join(" Â· ") || "Location not specified";
+    const location = [report.plant || report.site, workPackage].filter(Boolean).join(" · ") || "Location not specified";
     const shift = report.shift || "Day shift";
     const status = report.overallStatus || "On track";
     return `<div class="history-item">
@@ -861,11 +861,11 @@ function renderHistory() {
       <div class="history-item-main">
         <div class="history-item-line"><strong>${escapeHtml(location)}</strong></div>
         <div class="history-item-meta">
-          <span>${escapeHtml(shift)} â€¢ ${escapeHtml(status)}</span>
+          <span>${escapeHtml(shift)} • ${escapeHtml(status)}</span>
           <span class="history-item-reporter">Reported by ${escapeHtml(reporter)}</span>
         </div>
       </div>
-      <button class="history-open" type="button" data-action="open" data-id="${escapeHtml(report.id)}" aria-label="Open report">â†—</button>
+      <button class="history-open" type="button" data-action="open" data-id="${escapeHtml(report.id)}" aria-label="Open report">↗</button>
       <button class="history-delete" type="button" data-action="delete" data-id="${escapeHtml(report.id)}" aria-label="Delete report">Ã—</button>
     </div>`;
   }).join("");
@@ -905,9 +905,9 @@ function renderOverview() {
     .sort((a, b) => String(a.date).localeCompare(String(b.date))
       || String(a.savedAt).localeCompare(String(b.savedAt)));
   document.getElementById("overview-report-count").textContent = reports.length.toLocaleString();
-  document.getElementById("overview-latest-actual").textContent = "â€”";
+  document.getElementById("overview-latest-actual").textContent = "—";
   const latest = reports[reports.length - 1];
-  document.getElementById("overview-latest-date").textContent = latest?.date ? formatDate(latest.date) : "â€”";
+  document.getElementById("overview-latest-date").textContent = latest?.date ? formatDate(latest.date) : "—";
 
   renderMasterSchedule();
   renderActualEntryTable();
@@ -923,14 +923,14 @@ function renderOverview() {
   }
   document.getElementById("overview-latest-actual").textContent = actualPoints.length
     ? `${actualPoints[actualPoints.length - 1].actualProgress.toFixed(1)}%`
-    : "â€”";
+    : "—";
   if (!plannedPoints.length) {
     chart.innerHTML = '<p class="empty-note">No maintenance plan data is available for this Work Package.</p>';
     return;
   }
   chart.innerHTML = buildCurveSvg(plannedPoints, actualPoints);
   document.getElementById("actual-entry-feedback").textContent = actualPoints.length
-    ? `${actualPoints.length} Overall progress snapshot date${actualPoints.length === 1 ? "" : "s"} Â· latest ${formatDate(actualPoints[actualPoints.length - 1].date)}`
+    ? `${actualPoints.length} Overall progress snapshot date${actualPoints.length === 1 ? "" : "s"} · latest ${formatDate(actualPoints[actualPoints.length - 1].date)}`
     : "No Overall progress recorded yet. Enter Daily activities progress to start the actual curve.";
 }
 
@@ -939,17 +939,17 @@ function renderDashboardMetrics(workPackage, schedule, plannedPoints, actualPoin
   const dateLabel = formatDate(today);
   document.getElementById("dashboard-status-date").textContent = `AS OF ${dateLabel}`;
   document.getElementById("dashboard-selected-title").textContent =
-    workPackage ? `${workPackage} Â· package indicators` : "Select a package to view its schedule";
+    workPackage ? `${workPackage} · package indicators` : "Select a package to view its schedule";
   document.getElementById("dashboard-selected-date").textContent = workPackage ? dateLabel : "";
   document.getElementById("dashboard-chart-date").textContent = workPackage
-    ? `${workPackage} Â· ${dateLabel}`
+    ? `${workPackage} · ${dateLabel}`
     : "Select MS03 Drum or MS04 Tower";
   const { completedEquipment, durationDays, delayedEquipment } = getPackageIndicators(workPackage, schedule, today);
   const values = {
-    "dashboard-equipment-total": workPackage ? schedule.length.toLocaleString() : "â€”",
-    "dashboard-use-days": workPackage && durationDays !== null ? durationDays.toLocaleString() : "â€”",
-    "dashboard-done-total": workPackage ? `${completedEquipment.toLocaleString()} / ${schedule.length.toLocaleString()}` : "â€”",
-    "dashboard-delayed-total": workPackage ? delayedEquipment.toLocaleString() : "â€”"
+    "dashboard-equipment-total": workPackage ? schedule.length.toLocaleString() : "—",
+    "dashboard-use-days": workPackage && durationDays !== null ? durationDays.toLocaleString() : "—",
+    "dashboard-done-total": workPackage ? `${completedEquipment.toLocaleString()} / ${schedule.length.toLocaleString()}` : "—",
+    "dashboard-delayed-total": workPackage ? delayedEquipment.toLocaleString() : "—"
   };
   Object.entries(values).forEach(([id, value]) => {
     document.getElementById(id).textContent = value;
@@ -1013,10 +1013,10 @@ function renderPackageComparisonCards(selectedWorkPackage) {
         `${Math.max(0, Math.min(100, value ?? 0))}%`;
     };
     setText("equipment", equipmentCount.toLocaleString());
-    setText("plan", planned === null ? "â€”" : `${planned.toFixed(1)}%`);
-    setText("actual", actual === null ? "â€”" : `${actual.toFixed(1)}%`);
-    setText("days", durationDays === null ? "â€”" : durationDays.toLocaleString());
-    setText("finish", finish ? formatDate(finish) : "â€”");
+    setText("plan", planned === null ? "—" : `${planned.toFixed(1)}%`);
+    setText("actual", actual === null ? "—" : `${actual.toFixed(1)}%`);
+    setText("days", durationDays === null ? "—" : durationDays.toLocaleString());
+    setText("finish", finish ? formatDate(finish) : "—");
     setBar("plan", planned);
     setBar("actual", actual);
   });
@@ -1200,7 +1200,7 @@ function renderMasterSchedule() {
       record.packageNo, record.operationPackage,
       ...record.timeline.flatMap(item => [item.activity, getEquipmentActivityLabel(item.activity)])
     ].some(value => String(value ?? "").toLowerCase().includes(search)));
-    caption.textContent = `${filtered.length} of ${records.length} equipment records Â· ${records.reduce((count, item) => count + item.timeline.length, 0).toLocaleString()} scheduled activities`;
+    caption.textContent = `${filtered.length} of ${records.length} equipment records · ${records.reduce((count, item) => count + item.timeline.length, 0).toLocaleString()} scheduled activities`;
     if (!records.length) {
       equipmentTable.innerHTML = '<p class="empty-note">No equipment is available for this Work Package.</p>';
     } else {
@@ -1224,7 +1224,7 @@ function renderMasterSchedule() {
         </details></th><th>Area / unit</th><th>Package / section</th><th>MNT start plan</th><th>MNT finish plan</th><th>Actual start</th><th>Actual finish</th><th>Overall progress</th><th>Daily activities</th><th>Actions</th></tr></thead>
         <tbody>${filtered.length ? filtered.map(record => {
           const sequence = records.indexOf(record) + 1;
-          const areaUnit = [record.area, record.unit || record.section].filter(Boolean).join(" Â· ");
+          const areaUnit = [record.area, record.unit || record.section].filter(Boolean).join(" · ");
           const packageSection = getPackageSectionLabel(record);
           const overallProgress = getEquipmentOverallProgress(workPackage, record, activityStatuses);
           const activityRows = record.timeline
@@ -1249,12 +1249,12 @@ function renderMasterSchedule() {
           const emptyActivity = '<tr data-empty-activity><td colspan="6">No daily activities listed.</td></tr>';
           return `<tr>
             <td>${sequence}</td><td><strong class="equipment-tag ${getEquipmentProgressClass(overallProgress)}">${escapeHtml(record.equipmentTag)}</strong></td>
-            <td>${escapeHtml(areaUnit || "â€”")}</td><td>${escapeHtml(packageSection)}</td>
-            <td>${escapeHtml(record.maintenanceStart ? formatDate(record.maintenanceStart) : "â€”")}</td>
-            <td>${escapeHtml(record.maintenanceFinish ? formatDate(record.maintenanceFinish) : "â€”")}</td>
+            <td>${escapeHtml(areaUnit || "—")}</td><td>${escapeHtml(packageSection)}</td>
+            <td>${escapeHtml(record.maintenanceStart ? formatDate(record.maintenanceStart) : "—")}</td>
+            <td>${escapeHtml(record.maintenanceFinish ? formatDate(record.maintenanceFinish) : "—")}</td>
             <td><input type="date" data-equipment-actual-date="actualStart" data-equipment-tag="${escapeHtml(record.equipmentTag)}" data-saved-value="${escapeHtml(record.actualStart || "")}" aria-label="Actual start for ${escapeHtml(record.equipmentTag)}" value="${escapeHtml(record.actualStart || "")}"></td>
             <td><input type="date" data-equipment-actual-date="actualFinish" data-equipment-tag="${escapeHtml(record.equipmentTag)}" data-saved-value="${escapeHtml(record.actualFinish || "")}" aria-label="Actual finish for ${escapeHtml(record.equipmentTag)}" value="${escapeHtml(record.actualFinish || "")}"></td>
-            <td><strong class="equipment-overall-progress ${getEquipmentProgressClass(overallProgress)}" data-equipment-overall-progress>${overallProgress === null ? "â€”" : `${overallProgress.toFixed(1)}%`}</strong></td>
+            <td><strong class="equipment-overall-progress ${getEquipmentProgressClass(overallProgress)}" data-equipment-overall-progress>${overallProgress === null ? "—" : `${overallProgress.toFixed(1)}%`}</strong></td>
             <td><details class="equipment-activities" data-equipment-tag="${escapeHtml(record.equipmentTag)}"${expandedActivityTags.has(String(record.equipmentTag)) ? " open" : ""}><summary>${record.timeline.length} ${record.timeline.length === 1 ? "activity" : "activities"}</summary>
               <button class="button button-outline button-small add-scheduled-activity" type="button" data-add-scheduled-activity>Add activity</button>
               <div class="equipment-activities-list"><table><thead><tr>${activityHeaders}</tr></thead><tbody>${activityRows || emptyActivity}</tbody></table></div>
@@ -1271,16 +1271,16 @@ function renderMasterSchedule() {
 
   const planTable = document.getElementById("master-plan-table");
   const planRows = masterSchedule.masterPlan.map(item => {
-    const assignments = item.entries.map(entry => `${entry.month || ""} ${entry.week || ""}: ${entry.activity}`).join(" Â· ");
+    const assignments = item.entries.map(entry => `${entry.month || ""} ${entry.week || ""}: ${entry.activity}`).join(" · ");
     const quantities = [
       item.executionDays ? `${item.executionDays} days` : "",
       item.equipmentQty ? `${item.equipmentQty} equipment` : "",
       item.mechanicalNorm ? `Mechanical ${item.mechanicalNorm}` : "",
       item.hpwjNorm ? `HPWJ ${item.hpwjNorm}` : ""
-    ].filter(Boolean).join(" Â· ") || "â€”";
+    ].filter(Boolean).join(" · ") || "—";
     return `<tr><td>${escapeHtml(item.option)}</td><td>${escapeHtml(item.activity)}</td>
-      <td>${escapeHtml(item.contractor || "â€”")}</td><td>${escapeHtml(quantities)}</td>
-      <td>${escapeHtml(assignments || "â€”")}</td></tr>`;
+      <td>${escapeHtml(item.contractor || "—")}</td><td>${escapeHtml(quantities)}</td>
+      <td>${escapeHtml(assignments || "—")}</td></tr>`;
   }).join("");
   planTable.innerHTML = `<table class="master-plan-table"><thead><tr><th>Option</th><th>Master activity</th><th>Contractor</th><th>Quantities / execution</th><th>Weekly plan</th></tr></thead><tbody>${planRows}</tbody></table>`;
 }
@@ -1661,25 +1661,25 @@ function renderActualEntryTable() {
       <td>${index + 1}</td><td><strong>${escapeHtml(record.equipmentTag)}</strong></td>
       <td>${isEditing
         ? `<input type="text" data-equipment-field="area" aria-label="Area for ${escapeHtml(record.equipmentTag)}" value="${escapeHtml(record.area || "")}">`
-        : escapeHtml(record.area || "â€”")}</td>
+        : escapeHtml(record.area || "—")}</td>
       <td>${isEditing
         ? `<input type="text" data-equipment-field="unit" aria-label="Unit for ${escapeHtml(record.equipmentTag)}" value="${escapeHtml(record.unit || record.section || "")}">`
-        : escapeHtml(record.unit || record.section || "â€”")}</td>
+        : escapeHtml(record.unit || record.section || "—")}</td>
       <td>${isEditing
         ? `<input type="date" data-equipment-field="maintenanceStart" aria-label="MNT start plan for ${escapeHtml(record.equipmentTag)}" value="${escapeHtml(record.maintenanceStart || "")}">`
-        : escapeHtml(record.maintenanceStart ? formatDate(record.maintenanceStart) : "â€”")}</td>
+        : escapeHtml(record.maintenanceStart ? formatDate(record.maintenanceStart) : "—")}</td>
       <td>${isEditing
         ? `<input type="date" data-equipment-field="maintenanceFinish" aria-label="MNT finish plan for ${escapeHtml(record.equipmentTag)}" value="${escapeHtml(record.maintenanceFinish || "")}">`
-        : escapeHtml(record.maintenanceFinish ? formatDate(record.maintenanceFinish) : "â€”")}</td>
+        : escapeHtml(record.maintenanceFinish ? formatDate(record.maintenanceFinish) : "—")}</td>
       <td>${isEditing
         ? `<input type="date" data-equipment-field="actualStart" aria-label="Actual start for ${escapeHtml(record.equipmentTag)}" value="${escapeHtml(record.actualStart || "")}">`
-        : escapeHtml(record.actualStart ? formatDate(record.actualStart) : "â€”")}</td>
+        : escapeHtml(record.actualStart ? formatDate(record.actualStart) : "—")}</td>
       <td>${isEditing
         ? `<input type="date" data-equipment-field="actualFinish" aria-label="Actual finish for ${escapeHtml(record.equipmentTag)}" value="${escapeHtml(record.actualFinish || "")}">`
-        : escapeHtml(record.actualFinish ? formatDate(record.actualFinish) : "â€”")}</td>
+        : escapeHtml(record.actualFinish ? formatDate(record.actualFinish) : "—")}</td>
       <td>${isEditing
         ? `<input type="number" min="0" step="0.1" data-equipment-field="maintenanceUseDays" aria-label="MNT use days for ${escapeHtml(record.equipmentTag)}" value="${escapeHtml(record.maintenanceUseDays ?? "")}">`
-        : escapeHtml(record.maintenanceUseDays ?? "â€”")}</td>
+        : escapeHtml(record.maintenanceUseDays ?? "—")}</td>
       <td><input type="number" min="0" max="100" step="0.1" data-actual-tag="${escapeHtml(record.equipmentTag)}" aria-label="Actual completion percentage for ${escapeHtml(record.equipmentTag)}" placeholder="Not updated" value="${current.has(String(record.equipmentTag)) ? escapeHtml(current.get(String(record.equipmentTag))) : ""}"></td>
       <td class="equipment-row-actions">${isEditing
         ? `<button class="button button-primary button-small" type="button" data-equipment-action="save" data-equipment-tag="${escapeHtml(tag)}">Save</button>
@@ -1806,7 +1806,7 @@ function saveActualProgress() {
   }
   if (appendEquipmentActuals(workPackage, date, actualProgress.progress)) {
     renderOverview();
-    document.getElementById("actual-entry-feedback").textContent = `Actual progress saved for ${workPackage} Â· ${formatDate(date)}.`;
+    document.getElementById("actual-entry-feedback").textContent = `Actual progress saved for ${workPackage} · ${formatDate(date)}.`;
     showToast("Equipment actual progress saved.");
   }
 }
@@ -1866,7 +1866,7 @@ function buildCurveSvg(plannedPoints, actualPoints, today = localDateString()) {
     return `<text x="${x(date)}" y="${height - 12}" text-anchor="middle" class="chart-axis-label">${escapeHtml(formatDate(date))}</text>`;
   }).join("");
   const markers = actualPoints.map(point =>
-    `<circle cx="${x(point.date)}" cy="${y(point.actualProgress)}" r="3.5" class="chart-dot-actual"><title>${escapeHtml(formatDate(point.date))} Â· Actual ${point.actualProgress.toFixed(1)}%</title></circle>`
+    `<circle cx="${x(point.date)}" cy="${y(point.actualProgress)}" r="3.5" class="chart-dot-actual"><title>${escapeHtml(formatDate(point.date))} · Actual ${point.actualProgress.toFixed(1)}%</title></circle>`
   ).join("");
   const todayX = x(today);
   const todayLabel = formatDate(today).split("/").slice(0, 2).join("-");
@@ -1874,7 +1874,7 @@ function buildCurveSvg(plannedPoints, actualPoints, today = localDateString()) {
   const todayLabelX = todayAnchor === "start" ? todayX + 4 : todayAnchor === "end" ? todayX - 4 : todayX;
   const todayMarker = `<g class="chart-today-marker"><line x1="${todayX}" y1="${top}" x2="${todayX}" y2="${height - bottom}" class="chart-line-today"/>
     <text x="${todayLabelX}" y="${top + 10}" text-anchor="${todayAnchor}" class="chart-today-label">${escapeHtml(todayLabel)}</text>
-    <title>Current date Â· ${escapeHtml(formatDate(today))}</title></g>`;
+    <title>Current date · ${escapeHtml(formatDate(today))}</title></g>`;
   const actualLine = actualPoints.length > 1 ? `<path d="${actual}" class="chart-line chart-line-actual"/>` : "";
   const actualNotice = actualPoints.length
     ? ""
@@ -1904,8 +1904,8 @@ function renderSavedDateSummary() {
 
   container.innerHTML = `<div class="saved-date-count">${matchingReports.length} ${matchingReports.length === 1 ? "daily report" : "daily reports"}</div>
     ${matchingReports.map(report => `<div class="saved-date-report">
-      <span><strong>Reported by</strong>${escapeHtml(report.preparedBy || "â€”")}</span>
-      <span><strong>Work Package</strong>${escapeHtml(report.workPackage || report.unit || "â€”")}</span>
+      <span><strong>Reported by</strong>${escapeHtml(report.preparedBy || "—")}</span>
+      <span><strong>Work Package</strong>${escapeHtml(report.workPackage || report.unit || "—")}</span>
     </div>`).join("")}`;
 }
 
@@ -1913,7 +1913,7 @@ function printTable(title, items, columns, includeNumber = false) {
   if (!items?.length) return "";
   const dateFields = new Set(["plannedOpen", "actualOpen", "planClose", "actualClose", "dueDate"]);
   const headers = [...(includeNumber ? ["No."] : []), ...columns.map(([label]) => label)];
-  const body = items.map((item, index) => `<tr>${includeNumber ? `<td>${index + 1}</td>` : ""}${columns.map(([, key]) => `<td>${escapeHtml(item[key] ? (dateFields.has(key) ? formatDate(item[key]) : item[key]) : "â€”")}</td>`).join("")}</tr>`).join("");
+  const body = items.map((item, index) => `<tr>${includeNumber ? `<td>${index + 1}</td>` : ""}${columns.map(([, key]) => `<td>${escapeHtml(item[key] ? (dateFields.has(key) ? formatDate(item[key]) : item[key]) : "—")}</td>`).join("")}</tr>`).join("");
   return `<h2>${escapeHtml(title)}</h2><table><thead><tr>${headers.map(label => `<th>${escapeHtml(label)}</th>`).join("")}</tr></thead><tbody>${body}</tbody></table>`;
 }
 
@@ -2001,12 +2001,12 @@ function getExportPackageProgress(workPackage) {
     return {
       workPackage: item,
       equipment: `${data.equipmentCount.toLocaleString()} equipment`,
-      plan: data.planned === null ? "â€”" : `${data.planned.toFixed(1)}%`,
-      actual: data.actual === null ? "â€”" : `${data.actual.toFixed(1)}%`,
+      plan: data.planned === null ? "—" : `${data.planned.toFixed(1)}%`,
+      actual: data.actual === null ? "—" : `${data.actual.toFixed(1)}%`,
       planValue: data.planned,
       actualValue: data.actual,
-      duration: data.durationDays === null ? "â€”" : `${data.durationDays.toLocaleString()} days`,
-      finish: data.finish ? formatDate(data.finish) : "â€”"
+      duration: data.durationDays === null ? "—" : `${data.durationDays.toLocaleString()} days`,
+      finish: data.finish ? formatDate(data.finish) : "—"
     };
   });
   const schedule = workPackage ? getEquipmentRecords(workPackage) : [];
@@ -2015,10 +2015,10 @@ function getExportPackageProgress(workPackage) {
     date,
     packages,
     indicators: [
-      ["Equipment in scope", workPackage ? schedule.length.toLocaleString() : "â€”"],
-      ["Schedule duration", workPackage && indicators.durationDays !== null ? `${indicators.durationDays.toLocaleString()} days` : "â€”"],
-      ["Equipment complete", workPackage ? `${indicators.completedEquipment.toLocaleString()} / ${schedule.length.toLocaleString()}` : "â€”"],
-      ["Equipment behind plan", workPackage ? indicators.delayedEquipment.toLocaleString() : "â€”"]
+      ["Equipment in scope", workPackage ? schedule.length.toLocaleString() : "—"],
+      ["Schedule duration", workPackage && indicators.durationDays !== null ? `${indicators.durationDays.toLocaleString()} days` : "—"],
+      ["Equipment complete", workPackage ? `${indicators.completedEquipment.toLocaleString()} / ${schedule.length.toLocaleString()}` : "—"],
+      ["Equipment behind plan", workPackage ? indicators.delayedEquipment.toLocaleString() : "—"]
     ]
   };
 }
@@ -2067,7 +2067,7 @@ async function createReportImage(report) {
   context.fillStyle = "#708090";
   context.font = "16px Arial, sans-serif";
   context.fillText(
-    `${report.plant || report.site || "Plant not specified"} Â· ${report.workPackage || report.unit || "Work package not specified"} Â· ${formatDate(report.date)} Â· ${report.shift}`,
+    `${report.plant || report.site || "Plant not specified"} · ${report.workPackage || report.unit || "Work package not specified"} · ${formatDate(report.date)} · ${report.shift}`,
     padding + 264,
     y + 42,
     contentWidth - 350
@@ -2090,7 +2090,7 @@ async function createReportImage(report) {
   const wrapText = (value, maxWidth, font) => {
     context.font = font;
     const lines = [];
-    for (const paragraph of String(value || "â€”").split("\n")) {
+    for (const paragraph of String(value || "—").split("\n")) {
       const words = paragraph.split(/\s+/).filter(Boolean);
       let line = "";
       for (const word of words) {
@@ -2144,7 +2144,7 @@ async function createReportImage(report) {
       ...columns.map(([, key]) => {
         const value = item[key];
         const dateFields = ["plannedOpen", "actualOpen", "planClose", "actualClose", "dueDate"];
-        if (!value) return "â€”";
+        if (!value) return "—";
         if (dateFields.includes(key)) return formatDate(value);
         if (["planned", "actual"].includes(key)) return `${value}%`;
         return String(value);
@@ -2273,7 +2273,7 @@ async function createReportImage(report) {
   y += cardHeight + 20;
   context.fillStyle = "#102a43";
   context.font = "700 16px Arial, sans-serif";
-  context.fillText(`${workPackage || "Work Package not specified"} Â· package indicators`, padding, y);
+  context.fillText(`${workPackage || "Work Package not specified"} · package indicators`, padding, y);
   y += 26;
   const indicatorWidth = (contentWidth - 3 * cardGap) / 4;
   packageProgress.indicators.forEach(([label, value], index) => {
@@ -2291,7 +2291,7 @@ async function createReportImage(report) {
   });
   y += 86;
   if (plannedPoints.length) {
-    drawSectionTitle(`Maintenance progress curve Â· ${workPackage}`);
+    drawSectionTitle(`Maintenance progress curve · ${workPackage}`);
     const chartHeight = 220;
     ensureCanvasHeight(y + chartHeight + 35);
     const left = padding + 50;
@@ -2411,7 +2411,7 @@ async function createReportImage(report) {
   }
   context.fillStyle = "#81909b";
   context.font = "12px Arial, sans-serif";
-  context.fillText(`Maintenance UPS-MES Â· Generated ${formatDate(localDateString())}`, padding, y);
+  context.fillText(`Maintenance UPS-MES · Generated ${formatDate(localDateString())}`, padding, y);
   y += 40;
   const output = document.createElement("canvas");
   output.width = width * scale;
@@ -2455,7 +2455,7 @@ function reportDocument(report) {
       <div class="curve-legend"><span><i class="legend-planned"></i> Planned</span><span><i class="legend-actual"></i> Actual</span><span><i class="legend-today"></i> Current date</span></div>`
     : '<p class="empty-note">No maintenance plan data is available for this Work Package.</p>';
   const packageProgress = getExportPackageProgress(workPackage);
-  const detail = (label, value) => `<div class="detail"><span>${escapeHtml(label)}</span><strong>${escapeHtml(value || "â€”")}</strong></div>`;
+  const detail = (label, value) => `<div class="detail"><span>${escapeHtml(label)}</span><strong>${escapeHtml(value || "—")}</strong></div>`;
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Maintenance UPS-MES</title>
     <style>
       *{box-sizing:border-box}body{margin:0;padding:34px;color:#213547;font:12px Arial,sans-serif}
@@ -2513,8 +2513,8 @@ function reportDocument(report) {
       footer{margin-top:24px;padding-top:8px;border-top:1px solid #dfe7ec;color:#81909b;font-size:9px;display:flex;justify-content:space-between}
       @media print{body{padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}h2{break-after:avoid}.detail,.package-card,.package-indicators,table,tr,.curve-wrap,.curve-legend{break-inside:avoid}}
     </style></head><body>
-    <header><div class="report-heading"><img class="report-logo" src="${escapeHtml(new URL("company-logo-scg-lsp.png", window.location.href).href)}" alt="SCGC LSP company logo"><div><p class="eyebrow">OPERATIONS CONTROL Â· TURNAROUND</p><h1>Daily Shift Report</h1>
-    <p>${escapeHtml(report.plant || report.site || "Plant not specified")} Â· ${escapeHtml(report.workPackage || report.unit || "Work package not specified")} Â· ${escapeHtml(formatDate(report.date))} Â· ${escapeHtml(report.shift)}</p></div>
+    <header><div class="report-heading"><img class="report-logo" src="${escapeHtml(new URL("company-logo-scg-lsp.png", window.location.href).href)}" alt="SCGC LSP company logo"><div><p class="eyebrow">OPERATIONS CONTROL · TURNAROUND</p><h1>Daily Shift Report</h1>
+    <p>${escapeHtml(report.plant || report.site || "Plant not specified")} · ${escapeHtml(report.workPackage || report.unit || "Work package not specified")} · ${escapeHtml(formatDate(report.date))} · ${escapeHtml(report.shift)}</p></div>
     </div>
     <span class="tag">${escapeHtml(report.overallStatus)}</span></header>
     <div class="grid">
@@ -2533,10 +2533,10 @@ function reportDocument(report) {
         ).join("")}</div>
         <div class="package-card-footer"><span>Schedule duration <strong>${escapeHtml(item.duration)}</strong></span><span>Plan finish <strong>${escapeHtml(item.finish)}</strong></span></div></div>`
     ).join("")}</div>
-    <h3 class="package-indicator-heading">${escapeHtml(workPackage || "Work Package not specified")} Â· package indicators</h3>
+    <h3 class="package-indicator-heading">${escapeHtml(workPackage || "Work Package not specified")} · package indicators</h3>
     <p class="package-indicator-subtitle">Package-specific workload and schedule indicators</p>
     <div class="package-indicators">${packageProgress.indicators.map(([label, value]) => detail(label, value)).join("")}</div>
-    <h2>Maintenance progress curve Â· ${escapeHtml(workPackage || "Work Package not specified")}</h2>
+    <h2>Maintenance progress curve · ${escapeHtml(workPackage || "Work Package not specified")}</h2>
     ${progressCurve}
     </div></section>
     ${printTable("Equipment milestones", report.overallActivities, [
@@ -2553,7 +2553,7 @@ function reportDocument(report) {
     ], true)}
     ${report.packages.length ? `<h2>Activity-level progress</h2>
     <table><thead><tr><th>Work package / activity</th><th>Area</th><th>Plan</th><th>Actual</th><th>Status</th></tr></thead><tbody>
-      ${report.packages.map(item => `<tr><td>${escapeHtml(item.name || "â€”")}</td><td>${escapeHtml(item.area || "â€”")}</td><td>${item.planned}%</td><td>${item.actual}%</td><td>${escapeHtml(item.status)}</td></tr>`).join("")}
+      ${report.packages.map(item => `<tr><td>${escapeHtml(item.name || "—")}</td><td>${escapeHtml(item.area || "—")}</td><td>${item.planned}%</td><td>${item.actual}%</td><td>${escapeHtml(item.status)}</td></tr>`).join("")}
     </tbody></table>` : ""}
     ${getHandoverSummary(report) ? `<h2>Handover notes</h2><p class="narrative">${escapeHtml(getHandoverSummary(report))}</p>` : ""}
     <footer><span>Turnaround Daily Report</span><span>Generated ${escapeHtml(formatDate(localDateString()))} ${escapeHtml(new Date().toLocaleTimeString("en"))}</span></footer>
@@ -2695,7 +2695,7 @@ document.getElementById("add-overall-activity").addEventListener("click", () => 
 document.getElementById("add-work-activity").addEventListener("click", () => workActivityRow());
 document.getElementById("add-issue").addEventListener("click", () => issueRow());
 
-document.getElementById("today-label").textContent = `${new Date().toLocaleDateString("en", { weekday: "short" })} Â· ${formatDate(localDateString())}`;
+document.getElementById("today-label").textContent = `${new Date().toLocaleDateString("en", { weekday: "short" })} · ${formatDate(localDateString())}`;
 updateSaveButtonLabels();
 renderDailyRows({ overallActivities: [], todayActivities: [], tomorrowActivities: [], issues: [] });
 addPackage();
