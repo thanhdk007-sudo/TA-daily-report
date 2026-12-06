@@ -235,7 +235,11 @@ h1 { margin-bottom: 5px; color: var(--navy); font: 800 27px Manrope, sans-serif;
 .equipment-activities-list td > input[data-activity-field="date"] { box-sizing: border-box; width: 98px; padding: 3px 4px; border: 1px solid #d5dfe5; border-radius: 4px; color: #42586b; font: inherit; font-size: 8px; }
 .equipment-activities-list td > input[data-activity-field="activity"] { box-sizing: border-box; width: 180px; min-width: 100px; padding: 3px 4px; border: 1px solid #d5dfe5; border-radius: 4px; color: #42586b; font: inherit; font-size: 8px; }
 .activity-row-actions { white-space: nowrap; }
-.activity-row-actions .button { min-height: 23px; margin-right: 3px; padding: 0 6px; }
+.activity-row-actions .button { min-height: 23px; margin-right: 3px; padding: 0 6px; }.activity-context-menu { position: fixed; z-index: 10000; display: grid; min-width: 138px; max-width: calc(100vw - 16px); padding: 4px; border: 1px solid #d5dfe5; border-radius: 6px; background: #fff; box-shadow: 0 5px 16px #18394b26; }
+.activity-context-menu[hidden] { display: none; }
+.activity-context-menu button { min-height: 30px; padding: 5px 9px; border: 0; border-radius: 4px; background: transparent; color: #42586b; font: inherit; font-size: 11px; text-align: left; cursor: pointer; }
+.activity-context-menu button:hover, .activity-context-menu button:focus-visible { background: #edf4f5; outline: none; }
+.activity-context-menu button[data-activity-context-action="delete"] { color: #ad3333; }
 .equipment-activities-list tr.activity-status-row-not-started { background: #fff; }
 .equipment-activities-list tr.activity-status-row-ongoing { background: #fff1b8; }
 .equipment-activities-list tr.activity-status-row-done { background: #dff3e5; }
