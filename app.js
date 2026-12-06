@@ -1511,6 +1511,8 @@ function deleteScheduledActivity(details, activityIndex) {
   const activityLabel = getEquipmentActivityLabel(item.activity);
   if (!window.confirm(`Delete "${activityLabel}" from ${equipmentTag}? Its recorded progress will also be deleted.`)) return;
 
+  const deletedActivityKey = getActivityStatusKey(workPackage, equipmentTag, index, item);
+  const deletedActivityHadStatus = Object.prototype.hasOwnProperty.call(getActivityStatuses(), deletedActivityKey);
   const timeline = record.timeline.filter((_, sourceIndex) => sourceIndex !== index);
   const sourceIndexes = record.timeline.map((_, sourceIndex) => sourceIndex)
     .filter(sourceIndex => sourceIndex !== index);
@@ -1534,7 +1536,8 @@ function deleteScheduledActivity(details, activityIndex) {
   const hasRecordedProgress = updatedRecords.some(equipment => equipment.timeline.some((activity, sourceIndex) =>
     Object.prototype.hasOwnProperty.call(activityStatuses,
       getActivityStatusKey(workPackage, equipment.equipmentTag, sourceIndex, activity))));
-  if (hasRecordedProgress && !saveOverallProgressSnapshot(workPackage, updatedRecords)) {
+  if ((hasRecordedProgress || deletedActivityHadStatus)
+    && !saveOverallProgressSnapshot(workPackage, updatedRecords)) {
     showToast("Activity deleted, but its overall progress snapshot could not be saved.");
   } else {
     showToast(`Activity deleted from ${equipmentTag}.`);
