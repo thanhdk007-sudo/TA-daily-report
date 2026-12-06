@@ -224,7 +224,7 @@ h1 { margin-bottom: 5px; color: var(--navy); font: 800 27px Manrope, sans-serif;
 .master-equipment-table input[data-equipment-actual-date] { box-sizing: border-box; width: 125px; min-width: 110px; padding: 3px 4px; border: 1px solid #d5dfe5; border-radius: 4px; color: #42586b; font: inherit; font-size: 8px; }
 .equipment-activities > summary { color: var(--teal); cursor: pointer; font-size: 8px; font-weight: 700; white-space: nowrap; }
 .add-scheduled-activity { min-height: 23px; margin-top: 6px; padding: 0 7px; }
-.equipment-activities-list { position: relative; z-index: 1; width: min(560px, 78vw); max-height: 260px; overflow: auto; margin-top: 6px; border: 1px solid #e5ebef; border-radius: 5px; background: #fff; box-shadow: 0 4px 12px #18394b12; }
+.equipment-activities-list { position: relative; z-index: 4; width: min(560px, 78vw); max-height: 260px; overflow: auto; margin-top: 6px; border: 1px solid #e5ebef; border-radius: 5px; background: #fff; box-shadow: 0 4px 12px #18394b12; }
 .equipment-activities-list table { width: 100%; border-collapse: collapse; text-align: left; }
 .equipment-activities-list th { position: sticky; top: 0; padding: 6px; background: #edf4f5; color: #708191; font-size: 7px; }
 .equipment-activities-list td { padding: 5px 6px; font-size: 8px; white-space: nowrap; }
@@ -485,4 +485,18 @@ h1 { margin-bottom: 5px; color: var(--navy); font: 800 27px Manrope, sans-serif;
   .field input, .field select, .field textarea, .package-table input, .package-table select { border: 0; padding-left: 0; resize: none; appearance: none; }
   .field textarea { min-height: 50px; }
   h1 { display: block; }
+}
+
+
+@media (max-width: 520px) {
+  .equipment-activities-list { box-sizing: border-box; width: min(680px, calc(100vw - 32px)); }
+  .equipment-activities-list table { width: calc(100% - 16px); table-layout: fixed; }
+  .equipment-activities-list th:nth-child(1), .equipment-activities-list td:nth-child(1) { width: 68px; }
+  .equipment-activities-list th:nth-child(2), .equipment-activities-list td:nth-child(2) { width: 104px; }
+  .equipment-activities-list th:nth-child(3), .equipment-activities-list td:nth-child(3) { width: 84px; }
+  .equipment-activities-list th:nth-child(4), .equipment-activities-list td:nth-child(4) { width: 76px; }
+  .equipment-activities-list th:nth-child(5), .equipment-activities-list td:nth-child(5) { width: 45px; }
+  .equipment-activities-list td:nth-child(2) { white-space: normal; overflow-wrap: anywhere; }
+  .equipment-activities-list td.activity-row-actions { white-space: normal; }
+  .equipment-activities-list td.activity-row-actions .button { box-sizing: border-box; display: block; width: 100%; margin: 0 0 3px; padding: 0 2px; font-size: 7px; }
 }
