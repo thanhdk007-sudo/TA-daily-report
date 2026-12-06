@@ -436,10 +436,19 @@ function storeActivityStatuses(statuses) {
       const changed = Object.entries(statuses)
         .filter(([key, value]) => JSON.stringify(previous[key]) !== JSON.stringify(value))
         .map(([activity_key, value]) => ({ activity_key, ...value }));
-      if (!changed.length) return null;
-      const { error } = await supabaseClient.from("turnaround_activity_statuses")
-        .upsert(changed, { onConflict: "activity_key" });
-      return error;
+      const deleted = Object.keys(previous).filter(key =>
+        !Object.prototype.hasOwnProperty.call(statuses, key));
+      if (changed.length) {
+        const { error } = await supabaseClient.from("turnaround_activity_statuses")
+          .upsert(changed, { onConflict: "activity_key" });
+        if (error) return error;
+      }
+      for (const activityKey of deleted) {
+        const { error } = await supabaseClient.from("turnaround_activity_statuses")
+          .delete().eq("activity_key", activityKey);
+        if (error) return error;
+      }
+      return null;
     });
     return true;
   } catch (error) {
@@ -1144,6 +1153,26 @@ function getActivityStatusKey(workPackage, equipmentTag, index, item) {
   ]));
 }
 
+function remapActivityStatuses(workPackage, equipmentTag, previousTimeline, nextTimeline, sourceIndexes) {
+  const previousStatuses = getActivityStatuses();
+  const statuses = { ...previousStatuses };
+  previousTimeline.forEach((item, index) => {
+    const key = getActivityStatusKey(workPackage, equipmentTag, index, item);
+    delete statuses[key];
+  });
+  nextTimeline.forEach((item, index) => {
+    const sourceIndex = sourceIndexes[index];
+    if (!Number.isInteger(sourceIndex)) return;
+    const previousItem = previousTimeline[sourceIndex];
+    if (!previousItem) return;
+    const previousKey = getActivityStatusKey(workPackage, equipmentTag, sourceIndex, previousItem);
+    if (!Object.prototype.hasOwnProperty.call(previousStatuses, previousKey)) return;
+    const nextKey = getActivityStatusKey(workPackage, equipmentTag, index, item);
+    statuses[nextKey] = previousStatuses[previousKey];
+  });
+  return storeActivityStatuses(statuses);
+}
+
 function getEquipmentOverallProgress(workPackage, record, activityStatuses = getActivityStatuses()) {
   if (!record.timeline.length) return null;
   const total = record.timeline.reduce((sum, item, sourceIndex) => {
@@ -1262,7 +1291,7 @@ function renderMasterSchedule() {
                    <td><input class="activity-progress-input" type="number" min="0" max="100" step="1" value="${progress}" data-activity-progress="${escapeHtml(activityKey)}" data-saved-progress="${progress}" aria-label="Progress percentage for ${escapeHtml(activityLabel)} on ${escapeHtml(item.startDate || item.date)}"><span class="activity-progress-unit">%</span></td>
                    <td><button class="button button-outline button-small activity-edit-button" type="button" data-edit-scheduled-activity="${sourceIndex}">Edit</button></td>`
                 : "";
-              return `<tr class="${rowStatus ? `activity-status-row-${escapeHtml(rowStatus)}` : ""}">
+              return `<tr class="${rowStatus ? `activity-status-row-${escapeHtml(rowStatus)}` : ""}" data-activity-index="${sourceIndex}">
                 <td>${escapeHtml(formatDate(item.startDate || item.date))}</td>
                 <td>${escapeHtml(activityLabel)}</td>${statusControl}</tr>`;
             }).join("");
@@ -1435,8 +1464,10 @@ function setEquipmentHidden(tag, hidden) {
   showToast(`Equipment ${tag} ${hidden ? "removed" : "restored"}.`);
 }
 
-function addScheduledActivity(button) {
-  const details = button.closest(".equipment-activities");
+function addScheduledActivity(detailsOrButton, insertionIndex = null) {
+  const details = detailsOrButton.matches("details.equipment-activities")
+    ? detailsOrButton
+    : detailsOrButton.closest(".equipment-activities");
   const tbody = details.querySelector(".equipment-activities-list tbody");
   const existingEditor = tbody.querySelector("[data-new-activity]");
   if (existingEditor) {
@@ -1454,8 +1485,61 @@ function addScheduledActivity(button) {
     </td>`;
   const emptyRow = tbody.querySelector("[data-empty-activity]");
   if (emptyRow) emptyRow.hidden = true;
-  tbody.append(row);
+  if (Number.isInteger(insertionIndex)) {
+    const nextRow = [...tbody.querySelectorAll("tr[data-activity-index]")]
+      .find(activityRow => Number(activityRow.dataset.activityIndex) >= insertionIndex);
+    row.dataset.insertActivityAt = String(insertionIndex);
+    tbody.insertBefore(row, nextRow || emptyRow || null);
+  } else {
+    tbody.insertBefore(row, emptyRow || null);
+  }
+  details.open = true;
   row.querySelector('[data-activity-field="startDate"]').focus();
+}
+
+function deleteScheduledActivity(details, activityIndex) {
+  const workPackage = normalizeWorkPackage(document.getElementById("overview-work-package").value);
+  const equipmentTag = details.dataset.equipmentTag;
+  const index = Number(activityIndex);
+  const record = getEquipmentRecords(workPackage)
+    .find(item => String(item.equipmentTag) === equipmentTag);
+  const item = Number.isInteger(index) ? record?.timeline[index] : null;
+  if (!item) {
+    showToast("This scheduled activity is no longer available. Refresh the schedule and try again.");
+    return;
+  }
+  const activityLabel = getEquipmentActivityLabel(item.activity);
+  if (!window.confirm(`Delete "${activityLabel}" from ${equipmentTag}? Its recorded progress will also be deleted.`)) return;
+
+  const timeline = record.timeline.filter((_, sourceIndex) => sourceIndex !== index);
+  const sourceIndexes = record.timeline.map((_, sourceIndex) => sourceIndex)
+    .filter(sourceIndex => sourceIndex !== index);
+  const savedOverrides = getEquipmentOverrides();
+  const existingOverride = savedOverrides.find(override =>
+    normalizeWorkPackage(override.workPackage) === workPackage
+    && String(override.equipmentTag) === equipmentTag);
+  const updatedOverride = { ...(existingOverride || record), workPackage, equipmentTag, timeline };
+  const overrides = savedOverrides.filter(override =>
+    normalizeWorkPackage(override.workPackage) !== workPackage
+    || String(override.equipmentTag) !== equipmentTag);
+  overrides.push(updatedOverride);
+  if (!storeEquipmentOverrides(overrides)) return;
+  if (!remapActivityStatuses(workPackage, equipmentTag, record.timeline, timeline, sourceIndexes)) {
+    storeEquipmentOverrides(savedOverrides);
+    return;
+  }
+
+  const updatedRecords = getEquipmentRecords(workPackage);
+  const activityStatuses = getActivityStatuses();
+  const hasRecordedProgress = updatedRecords.some(equipment => equipment.timeline.some((activity, sourceIndex) =>
+    Object.prototype.hasOwnProperty.call(activityStatuses,
+      getActivityStatusKey(workPackage, equipment.equipmentTag, sourceIndex, activity))));
+  if (hasRecordedProgress && !saveOverallProgressSnapshot(workPackage, updatedRecords)) {
+    showToast("Activity deleted, but its overall progress snapshot could not be saved.");
+  } else {
+    showToast(`Activity deleted from ${equipmentTag}.`);
+  }
+  renderOverview();
 }
 
 function editScheduledActivity(button) {
@@ -1528,9 +1612,22 @@ function saveScheduledActivity(button) {
   delete updatedActivity.start;
   delete updatedActivity.finish;
   delete updatedActivity.finishDate;
+  const requestedInsertionIndex = isNew && row.hasAttribute("data-insert-activity-at")
+    ? Number(row.dataset.insertActivityAt)
+    : record.timeline.length;
+  const insertionIndex = Number.isInteger(requestedInsertionIndex)
+    ? Math.max(0, Math.min(record.timeline.length, requestedInsertionIndex))
+    : record.timeline.length;
   const timeline = isNew
-    ? [...record.timeline, updatedActivity]
+    ? [...record.timeline.slice(0, insertionIndex), updatedActivity, ...record.timeline.slice(insertionIndex)]
     : record.timeline.map((item, index) => index === activityIndex ? updatedActivity : item);
+  const sourceIndexes = isNew
+    ? [
+      ...Array.from({ length: insertionIndex }, (_, index) => index),
+      null,
+      ...Array.from({ length: record.timeline.length - insertionIndex }, (_, index) => insertionIndex + index)
+    ]
+    : record.timeline.map((_, index) => index);
   const savedOverrides = getEquipmentOverrides();
   const existingOverride = savedOverrides.find(item =>
     normalizeWorkPackage(item.workPackage) === workPackage
@@ -1541,20 +1638,11 @@ function saveScheduledActivity(button) {
     || String(item.equipmentTag) !== equipmentTag);
   overrides.push(updatedOverride);
   if (!storeEquipmentOverrides(overrides)) return;
-
-  const statuses = getActivityStatuses();
-  if (!isNew) {
-    const oldKey = getActivityStatusKey(workPackage, equipmentTag, activityIndex, originalActivity);
-    const newKey = getActivityStatusKey(workPackage, equipmentTag, activityIndex, updatedActivity);
-    if (oldKey !== newKey && statuses[oldKey]) {
-      statuses[newKey] = statuses[oldKey];
-      delete statuses[oldKey];
-      if (!storeActivityStatuses(statuses)) {
-        storeEquipmentOverrides(savedOverrides);
-        return;
-      }
-    }
+  if (!remapActivityStatuses(workPackage, equipmentTag, record.timeline, timeline, sourceIndexes)) {
+    storeEquipmentOverrides(savedOverrides);
+    return;
   }
+  const statuses = getActivityStatuses();
   const updatedRecords = getEquipmentRecords(workPackage);
   const hasRecordedProgress = updatedRecords.some(equipment => equipment.timeline.some((item, index) =>
     Object.prototype.hasOwnProperty.call(statuses,
@@ -2627,6 +2715,20 @@ document.querySelectorAll("[data-dashboard-package]").forEach(button => {
 document.getElementById("master-schedule-search").addEventListener("input", renderMasterSchedule);
 document.getElementById("add-equipment-button").addEventListener("click", () => openEquipmentEditor());
 const equipmentScheduleTable = document.getElementById("equipment-schedule-table");
+const activityContextMenu = document.createElement("div");
+activityContextMenu.className = "activity-context-menu";
+activityContextMenu.setAttribute("role", "menu");
+activityContextMenu.setAttribute("aria-label", "Daily activity actions");
+activityContextMenu.hidden = true;
+activityContextMenu.innerHTML = `<button type="button" role="menuitem" data-activity-context-action="add">Add activity</button>
+  <button type="button" role="menuitem" data-activity-context-action="insert" hidden>Insert activity</button>
+  <button type="button" role="menuitem" data-activity-context-action="delete" hidden>Delete activity</button>`;
+document.body.appendChild(activityContextMenu);
+let activityContextTarget = null;
+const hideActivityContextMenu = () => {
+  activityContextMenu.hidden = true;
+  activityContextTarget = null;
+};
 equipmentScheduleTable.addEventListener("click", event => {
   const selectAllEquipmentTagsButton = event.target.closest("[data-select-all-equipment-tags]");
   const deselectAllEquipmentTagsButton = event.target.closest("[data-deselect-all-equipment-tags]");
@@ -2672,6 +2774,48 @@ equipmentScheduleTable.addEventListener("click", event => {
     if (emptyRow) emptyRow.hidden = false;
   }
 });
+equipmentScheduleTable.addEventListener("contextmenu", event => {
+  const details = event.target.closest(".equipment-activities");
+  if (!details || details.querySelector("[data-activity-field]")) return;
+  event.preventDefault();
+  const row = event.target.closest(".equipment-activities-list tbody tr[data-activity-index]");
+  const insertButton = activityContextMenu.querySelector('[data-activity-context-action="insert"]');
+  const deleteButton = activityContextMenu.querySelector('[data-activity-context-action="delete"]');
+  const hasActivity = Boolean(row);
+  insertButton.hidden = !hasActivity;
+  deleteButton.hidden = !hasActivity;
+  activityContextTarget = {
+    details,
+    activityIndex: hasActivity ? row.dataset.activityIndex : null
+  };
+  activityContextMenu.hidden = false;
+  const bounds = activityContextMenu.getBoundingClientRect();
+  activityContextMenu.style.left = `${Math.max(8, Math.min(event.clientX, innerWidth - bounds.width - 8))}px`;
+  activityContextMenu.style.top = `${Math.max(8, Math.min(event.clientY, innerHeight - bounds.height - 8))}px`;
+  activityContextMenu.querySelector('[data-activity-context-action="add"]').focus();
+});
+activityContextMenu.addEventListener("click", event => {
+  const button = event.target.closest("[data-activity-context-action]");
+  const target = activityContextTarget;
+  hideActivityContextMenu();
+  if (!button || !target) return;
+  if (button.dataset.activityContextAction === "add") {
+    addScheduledActivity(target.details);
+  } else if (button.dataset.activityContextAction === "insert") {
+    addScheduledActivity(target.details, Number(target.activityIndex) + 1);
+  } else if (button.dataset.activityContextAction === "delete") {
+    deleteScheduledActivity(target.details, target.activityIndex);
+  }
+});
+document.addEventListener("pointerdown", event => {
+  if (!activityContextMenu.hidden && !activityContextMenu.contains(event.target)) {
+    hideActivityContextMenu();
+  }
+});
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && !activityContextMenu.hidden) hideActivityContextMenu();
+});
+window.addEventListener("scroll", hideActivityContextMenu, true);
 document.querySelector(".master-schedule-panel").addEventListener("toggle", () => {
   requestAnimationFrame(alignExpandedEquipmentActivities);
 });
