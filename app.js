@@ -63,7 +63,7 @@ function mergeByKey(remote, local, getKey) {
 
 function queueCloudWrite(operation) {
   if (!cloudReady) return;
-  setSyncStatus("Saving shared dataâ€¦");
+  setSyncStatus("Saving shared data…");
   cloudWriteQueue = cloudWriteQueue.then(async () => {
     if (!cloudReady) return;
     const error = await operation();
@@ -212,7 +212,7 @@ async function startSharedWorkspace() {
     showToast("Shared database configuration or connection is unavailable.");
     return;
   }
-  setSyncStatus("Connecting to shared dataâ€¦");
+  setSyncStatus("Connecting to shared data…");
   try {
     await loadSharedWorkspace();
     cloudReady = true;
@@ -526,7 +526,7 @@ function addPackage(data = {}) {
     <td><select aria-label="Work package status" data-key="status">
       ${["Not started", "In progress", "On hold", "Completed"].map(status => `<option${data.status === status ? " selected" : ""}>${status}</option>`).join("")}
     </select></td>
-    <td><button class="remove-row" type="button" aria-label="Remove work package">Ã—</button></td>`;
+    <td><button class="remove-row" type="button" aria-label="Remove work package">×</button></td>`;
   row.querySelector(".remove-row").addEventListener("click", () => {
     row.remove();
     if (!rows.children.length) addPackage();
@@ -636,7 +636,7 @@ function activityRow(tbodyId, data = {}) {
     <td><input data-key="actualOpen" aria-label="Actual Start date" type="date" value="${escapeHtml(data.actualOpen || "")}"></td>
     <td><input data-key="planClose" aria-label="Plan Finish date" type="date" value="${escapeHtml(data.planClose || "")}"></td>
     <td><input data-key="actualClose" aria-label="Actual Finish date" type="date" value="${escapeHtml(data.actualClose || "")}"></td>
-    <td><button class="remove-row" type="button" aria-label="Remove overall activity">Ã—</button></td>`;
+    <td><button class="remove-row" type="button" aria-label="Remove overall activity">×</button></td>`;
   row.querySelector("[data-key=equipment]").value = data.equipment || "";
   row.querySelector("[data-key=equipment]").addEventListener("change", event => {
     const record = findScheduledEquipment(event.currentTarget.value);
@@ -665,7 +665,7 @@ function workActivityRow(data = {}) {
     <td><textarea data-key="remark" aria-label="Remark" rows="2" placeholder="Optional remark">${escapeHtml(data.remark || "")}</textarea></td>
     <td>${["todayDueDate", "todayStatus", "todayRemarks", "tomorrowDueDate", "tomorrowStatus", "tomorrowRemarks"]
       .map(key => `<input type="hidden" data-key="${key}" value="${escapeHtml(data[key] || "")}">`).join("")}
-      <button class="remove-row" type="button" aria-label="Remove activity">Ã—</button></td>`;
+      <button class="remove-row" type="button" aria-label="Remove activity">×</button></td>`;
   row.querySelector("[data-key=equipment]").value = data.equipment || "";
   bindEditableRow(row);
   document.getElementById("work-activity-rows").appendChild(row);
@@ -708,7 +708,7 @@ function issueRow(data = {}) {
     <td><input data-key="dueDate" aria-label="Issue due date" type="date" value="${escapeHtml(data.dueDate || "")}"></td>
     <td><select data-key="status" aria-label="Issue status"><option value="">Select status</option>${previousStatus}<option value="Pending"${status === "Pending" ? " selected" : ""}>Pending</option><option value="Done"${status === "Done" ? " selected" : ""}>Done</option></select></td>
     <td><textarea data-key="remark" aria-label="Issue remark" rows="2" placeholder="Optional remark">${escapeHtml(data.remark || "")}</textarea></td>
-    <td><button class="remove-row" type="button" aria-label="Remove issue">Ã—</button></td>`;
+    <td><button class="remove-row" type="button" aria-label="Remove issue">×</button></td>`;
   bindEditableRow(row);
   document.getElementById("issue-rows").appendChild(row);
   updateIssueNumbers();
@@ -866,7 +866,7 @@ function renderHistory() {
         </div>
       </div>
       <button class="history-open" type="button" data-action="open" data-id="${escapeHtml(report.id)}" aria-label="Open report">↗</button>
-      <button class="history-delete" type="button" data-action="delete" data-id="${escapeHtml(report.id)}" aria-label="Delete report">Ã—</button>
+      <button class="history-delete" type="button" data-action="delete" data-id="${escapeHtml(report.id)}" aria-label="Delete report">×</button>
     </div>`;
   }).join("");
   history.querySelectorAll("button[data-action]").forEach(button => button.addEventListener("click", () => {
