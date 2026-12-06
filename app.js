@@ -1242,11 +1242,10 @@ function renderMasterSchedule() {
                 : "";
               return `<tr class="${rowStatus ? `activity-status-row-${escapeHtml(rowStatus)}` : ""}">
                 <td>${escapeHtml(formatDate(item.startDate || item.date))}</td>
-                <td>${escapeHtml(formatDate(item.finishDate || item.date || item.startDate))}</td>
                 <td>${escapeHtml(activityLabel)}</td>${statusControl}</tr>`;
             }).join("");
-          const activityHeaders = "<th>Start date</th><th>Finish date</th><th>Scheduled activity</th><th>Status</th><th>Progress (%)</th><th>Actions</th>";
-          const emptyActivity = '<tr data-empty-activity><td colspan="6">No daily activities listed.</td></tr>';
+          const activityHeaders = "<th>Start date</th><th>Scheduled activity</th><th>Status</th><th>Progress (%)</th><th>Actions</th>";
+          const emptyActivity = '<tr data-empty-activity><td colspan="5">No daily activities listed.</td></tr>';
           return `<tr>
             <td>${sequence}</td><td><strong class="equipment-tag ${getEquipmentProgressClass(overallProgress)}">${escapeHtml(record.equipmentTag)}</strong></td>
             <td>${escapeHtml(areaUnit || "—")}</td><td>${escapeHtml(packageSection)}</td>
@@ -1419,7 +1418,6 @@ function addScheduledActivity(button) {
   const row = document.createElement("tr");
   row.dataset.newActivity = "true";
   row.innerHTML = `<td><input type="date" data-activity-field="startDate" aria-label="Activity start date" required></td>
-    <td><input type="date" data-activity-field="finishDate" aria-label="Activity finish date" required></td>
     <td><input type="text" data-activity-field="activity" aria-label="Scheduled activity" placeholder="Activity" required></td>
     <td>Not started</td><td>0%</td>
     <td class="activity-row-actions">
@@ -1448,7 +1446,6 @@ function editScheduledActivity(button) {
   const progressMarkup = row.querySelector("[data-activity-progress]").closest("td").innerHTML;
   row.dataset.activityIndex = activityIndex;
   row.innerHTML = `<td><input type="date" data-activity-field="startDate" aria-label="Activity start date" required value="${escapeHtml(item.startDate || item.date || "")}"></td>
-    <td><input type="date" data-activity-field="finishDate" aria-label="Activity finish date" required value="${escapeHtml(item.finishDate || item.date || item.startDate || "")}"></td>
     <td><input type="text" data-activity-field="activity" aria-label="Scheduled activity" required value="${escapeHtml(getEquipmentActivityLabel(item.activity))}"></td>
     <td>${statusMarkup}</td><td>${progressMarkup}</td>
     <td class="activity-row-actions">
@@ -1475,10 +1472,8 @@ function saveScheduledActivity(button) {
   }
   const value = field => row.querySelector(`[data-activity-field="${field}"]`).value.trim();
   const startDateInput = row.querySelector('[data-activity-field="startDate"]');
-  const finishDateInput = row.querySelector('[data-activity-field="finishDate"]');
   const activityInput = row.querySelector('[data-activity-field="activity"]');
   const startDate = startDateInput.value;
-  const finishDate = finishDateInput.value;
   const enteredActivity = value("activity");
   const activity = originalActivity && enteredActivity === getEquipmentActivityLabel(originalActivity.activity)
     ? originalActivity.activity
@@ -1486,18 +1481,6 @@ function saveScheduledActivity(button) {
   if (!startDate) {
     startDateInput.focus();
     startDateInput.reportValidity();
-    return;
-  }
-  if (!finishDate) {
-    finishDateInput.focus();
-    finishDateInput.reportValidity();
-    return;
-  }
-  if (finishDate < startDate) {
-    finishDateInput.setCustomValidity("Finish date cannot be before start date.");
-    finishDateInput.focus();
-    finishDateInput.reportValidity();
-    finishDateInput.setCustomValidity("");
     return;
   }
   if (!activity) {
@@ -1511,12 +1494,12 @@ function saveScheduledActivity(button) {
   const updatedActivity = {
     ...(originalActivity || {}),
     startDate,
-    finishDate,
     activity
   };
   delete updatedActivity.date;
   delete updatedActivity.start;
   delete updatedActivity.finish;
+  delete updatedActivity.finishDate;
   const timeline = isNew
     ? [...record.timeline, updatedActivity]
     : record.timeline.map((item, index) => index === activityIndex ? updatedActivity : item);
